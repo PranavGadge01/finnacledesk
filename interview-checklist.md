@@ -35,18 +35,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1. Module 1: The project follows a client-server architecture. The chat page is sending user messages to the server, where handler.py processes them employing handle(), in many respects. The gemini_client.py file is connecting to Gemini and returns the response, token usage and execution time, to a significant degree. Separating these components makes the application easier to preserve and test.
+Module 2:
 
-2. Module 1: I use Gemini's response and its usage_metadata to track actual token consumption instead of estimating it. The actual correctness of answers is verified in later modules employing handbook search, rule-ID validation and checks.
+2. Module 2: I implemented Retrieval-Augmented Generation (RAG) using build_index.py and handbook_search.py. The system retrieves relevant handbook rules using Chroma vector similarity search and sends them to Gemini. The found_rule_ids() function ensures that only rule IDs actually returned by the search are displayed as sources, preventing fabricated citations like FIN-099.
 
-3. Module 1: The API key is stored securely in .env and is never exposed in the code or logs. A maximum limit of 3 attempts is had by the Gemini call. So, also, after all attempts fail, it raises GeminiAPIError instead of crashing the application.
+6. Module 2: I used vector similarity search with the Top-K algorithm to retrieve the 5 most relevant handbook rules based on cosine distance. I also used a Python set in found_rule_ids() to check rule ID membership efficiently and avoid duplicate citations. This makes the answers more relevant and ensures that only retrieved rules are cited.
 
-4. Module 1: exponential backoff was implemented employing Tenacity. Meaning, the API, an application programming interface, is often retried a maximum of 3 times, with increasing wait times of 1 and 2 seconds, broadly speaking. GeminiAPIError is raised after the final failure. Also, a friendly error message is shown by handler.py.
-
-5. Module 1: The application uses synthetic data instead of real employee or financial information. API keys such as GEMINI_API_KEY and LANGSMITH_API_KEY are typically stored in .env. Bluntly, the employee identity is passed, through the trusted asker parameter, not taken from the user's message, on the whole.
-
-6. Module 1: I employed exponential backoff for retry handling. It increases the waiting time after each failed API call, giving Gemini time to recover, in actual application. Before raising an discrepancy, the framework maximizes 3 attempts.
-
-7. Module 1: I measure API usage using Gemini's usage_metadata, which offers input tokens, output tokens and total tokens. Response duration, encompassing retries and waiting time are also measured by the application. In turn, LangSmith monitors the API calls, token usage and associated cost through the @traceable decorator.
-
-8. Module 1: I started with the provided FinnacleDesk starter project and implemented the missing call_gemini() function in gemini_client.py. Kiro was employed to understand needs, plan the implementation, create code and run tests. I verified the implementation using tests/test_module1.py and saved the completed work using the Git tag module-1.
+8. Module 2: I built three functions: split_into_rules() in build_index.py, and search() and found_rule_ids() in handbook_search.py. I verified my implementation using uv run pytest tests/test_module2.py, where the expected result was 6 passed, 1 skipped, and checked that the handbook indexed 12 rules.
