@@ -67,7 +67,39 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Get the question embedding
+    question_vector = embed_question(question)
+    
+    # Get the Chroma collection
+    collection = open_collection()
+    
+    # Query for similar passages
+    results = collection.query(
+        query_embeddings=[question_vector],
+        n_results=TOP_K
+    )
+    
+    # Extract results (Chroma returns lists of lists, we need the first element)
+    ids = results['ids'][0] if results['ids'] else []
+    distances = results['distances'][0] if results['distances'] else []
+    metadatas = results['metadatas'][0] if results['metadatas'] else []
+    
+    # Build passage dicts with scores
+    passages = []
+    for passage_id, distance, metadata in zip(ids, distances, metadatas):
+        # Calculate score: 1 - cosine_distance, clamped to [0, 1]
+        score = max(0, min(1, 1 - distance))
+        
+        passage = {
+            "rule_id": metadata["rule_id"],
+            "title": metadata["title"],
+            "text": metadata["text"],
+            "source": metadata["source"],
+            "score": score
+        }
+        passages.append(passage)
+    
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +108,18 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Build set of rule IDs from passages for fast lookup
+    passage_ids = {passage["rule_id"] for passage in passages}
+    
+    # Find all rule IDs mentioned in the reply
+    mentioned_ids = RULE_ID.findall(reply)
+    
+    # Filter to keep only IDs that were in the search results,
+    # and remove duplicates while preserving order (first occurrence)
+    # Using dict.fromkeys() trick for order-preserving deduplication
+    filtered_ids = [
+        rule_id for rule_id in dict.fromkeys(mentioned_ids)
+        if rule_id in passage_ids
+    ]
+    
+    return filtered_ids
