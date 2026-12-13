@@ -35,10 +35,34 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
+Module 1:
+
+1 . Module 1: I worked on the Gemini API integration in gemini_client.py. The chat page sends the user's message to handle(message, asker) in handler.py, which calls call_gemini() to communicate with Gemini and get the response. The starter already provided the chat page, server and handler, so my main task was implementing the missing Gemini call. The function also returns token usage and the time taken for the request.
+
+4 . Module 1: I implemented retry handling using Tenacity so that temporary Gemini failures do not immediately break the application. The function makes a maximum of 3 attempts, waiting 1 second and then 2 seconds between retries using exponential backoff. If all three attempts fail, it raises a GeminiAPIError, which the existing handler converts into a friendly error message. I also checked the behavior by turning off Wi-Fi and verifying that the application showed a connection error message instead of an error page.
+
+5 . Module 1: The application sends the user's question and the system instruction to Gemini to generate a response. We use synthetic data for the project, and the API keys are stored securely in the .env file instead of being hardcoded or sent to GitHub. The asker identity is passed separately to the handler and is not taken from the user's message. This helps keep credentials and employee identity separate from the model input.
+
+7 . Module 1: I captured the actual input, output and total token counts from Gemini's usage_metadata, along with the total time taken for the API call, including retries and waiting time. These values are displayed under each response in the chat page. The cost depends on the tokens used, and the full build also shows the API call and its cost through LangSmith traces. For my first response, I recorded [input tokens] input tokens, [output tokens] output tokens, and [seconds] seconds.
+
+8 . Module 1: I implemented the call_gemini() function in gemini_client.py using the Gemini API and Tenacity for retries. The starter already provided handler.py, main.py, the chat interface and test files, so I focused on completing the missing Gemini integration without modifying the given components. I verified it using uv run pytest tests/test_module1.py, where the expected result was 6 passed, 1 skipped, and checked that uv run check.py passed every line. I also created the Git tag module-1 to mark the completion of this module.
+
 Module 2:
 
-2. Module 2: I implemented Retrieval-Augmented Generation (RAG) using build_index.py and handbook_search.py. The system retrieves relevant handbook rules using Chroma vector similarity search and sends them to Gemini. The found_rule_ids() function ensures that only rule IDs actually returned by the search are displayed as sources, preventing fabricated citations like FIN-099.
+2 . Module 2: I implemented Retrieval-Augmented Generation (RAG) using build_index.py and handbook_search.py. The system retrieves relevant handbook rules using Chroma vector similarity search and sends them to Gemini. The found_rule_ids() function ensures that only rule IDs actually returned by the search are displayed as sources, preventing fabricated citations like FIN-099.
 
-6. Module 2: I used vector similarity search with the Top-K algorithm to retrieve the 5 most relevant handbook rules based on cosine distance. I also used a Python set in found_rule_ids() to check rule ID membership efficiently and avoid duplicate citations. This makes the answers more relevant and ensures that only retrieved rules are cited.
+6 . Module 2: I used vector similarity search with the Top-K algorithm to retrieve the 5 most relevant handbook rules based on cosine distance. I also used a Python set in found_rule_ids() to check rule ID membership efficiently and avoid duplicate citations. This makes the answers more relevant and ensures that only retrieved rules are cited.
 
-8. Module 2: I built three functions: split_into_rules() in build_index.py, and search() and found_rule_ids() in handbook_search.py. I verified my implementation using uv run pytest tests/test_module2.py, where the expected result was 6 passed, 1 skipped, and checked that the handbook indexed 12 rules.
+8 . Module 2: I built three functions: split_into_rules() in build_index.py, and search() and found_rule_ids() in handbook_search.py. I verified my implementation using uv run pytest tests/test_module2.py, where the expected result was 6 passed, 1 skipped, and checked that the handbook indexed 12 rules.
+
+Module 3:
+
+1 . Module 3a: I implemented the get_my_expense_claims MCP tool in finnacle_mcp_server/server.py. The tool gets the employee ID from trusted request metadata, reads the expense claims from the CSV file, filters the claims belonging to that employee, sorts them by expense date (newest first), and returns the results as JSON. The MCP runtime and supporting components were already provided.
+
+3 . Module 3a: I made sure the claims tool cannot access another employee's records. The tool does not accept an employee ID from the AI model. Instead, it gets the ID from ctx.request_context.meta.asker_id and uses it to filter the CSV records. If an employee has no claims, it returns an empty list. This prevents the AI from changing the employee ID to access someone else's data.
+
+5 . Module 3a: The project uses synthetic expense-claim data stored in data/expense_claims.csv. The tool reads this file and returns only the claims belonging to the employee making the request. The employee ID comes from trusted request metadata, not from the user's message or an AI-generated input. This helps protect employee information and prevents unauthorized access.
+
+7 . Module 3a: The claims tool reads a local CSV file, filters the records and returns JSON. It does not make a separate Gemini API call, so the tool itself does not add Gemini token usage or API cost. It does contribute to the overall response time through CSV reading and filtering. The actual latency should be taken from the measured result under a reply rather than guessed.
+
+8 . Module 3a: I implemented get_my_expense_claims in finnacle_mcp_server/server.py using FastMCP, Pydantic and CSV handling. The starter project provided the MCP runtime, CSV data and test files, while I implemented the claims-retrieval logic. I checked the implementation using uv run pytest tests/test_module3a.py, with the expected result of 7 passed, and tested different employee IDs, including E017, E012 and E999.
