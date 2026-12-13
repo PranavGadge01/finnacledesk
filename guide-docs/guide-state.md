@@ -1,13 +1,9 @@
-# Module 3b state
+# G.U.I.D.E. State: Module 4
 
-**Current stage:** Finish
+**Current stage:** Start
 
-**Stages completed:** 
-- Start
-- Requirements
-- Execution plan
-- Code generation plan
-- Code and test run
-- Finish
+## Stages completed
+- None yet
 
-**Module complete.**
+## Next stage
+- Requirements (Discover)
