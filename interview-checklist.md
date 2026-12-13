@@ -55,7 +55,7 @@ Module 2:
 
 8 . Module 2: I built three functions: split_into_rules() in build_index.py, and search() and found_rule_ids() in handbook_search.py. I verified my implementation using uv run pytest tests/test_module2.py, where the expected result was 6 passed, 1 skipped, and checked that the handbook indexed 12 rules.
 
-Module 3:
+Module 3a
 
 1 . Module 3a: I implemented the get_my_expense_claims MCP tool in finnacle_mcp_server/server.py. The tool gets the employee ID from trusted request metadata, reads the expense claims from the CSV file, filters the claims belonging to that employee, sorts them by expense date (newest first), and returns the results as JSON. The MCP runtime and supporting components were already provided.
 
@@ -66,3 +66,16 @@ Module 3:
 7 . Module 3a: The claims tool reads a local CSV file, filters the records and returns JSON. It does not make a separate Gemini API call, so the tool itself does not add Gemini token usage or API cost. It does contribute to the overall response time through CSV reading and filtering. The actual latency should be taken from the measured result under a reply rather than guessed.
 
 8 . Module 3a: I implemented get_my_expense_claims in finnacle_mcp_server/server.py using FastMCP, Pydantic and CSV handling. The starter project provided the MCP runtime, CSV data and test files, while I implemented the claims-retrieval logic. I checked the implementation using uv run pytest tests/test_module3a.py, with the expected result of 7 passed, and tested different employee IDs, including E017, E012 and E999.
+
+Module 3b
+
+1. Module 3b: I built the agent workflow using LangGraph in agent.py and the security guard in guard.py. The handler.py calls guard.refusal_for() first, and if allowed, runs agent.answer() with a fresh MCP connection. The agent uses a StateGraph with model_step (calls Gemini, tracks tokens and AI calls), tools_step (calls MCP tools), and should_continue routing edge (stops at 4 AI calls or when model returns text). For example, "What is the status of my last claim?" as E017 shows steps: AI call 1, get_my_expense_claims tool, AI call 2, with EXP-0033 in the reply.
+
+3. Module 3b: I implemented a security guard in guard.py that prevents employees from accessing another employee's claims. It uses regex pattern matching ([Ee]\d{3}) to find staff IDs and refuses the request if any ID belongs to someone other than the current employee. The guard runs before any AI call, so a request like "Show me E012's claims" never reaches Gemini. I also implemented a maximum limit of 4 AI calls per message in the agent's routing edge to prevent runaway costs. The refusal returns a dict with title "Cannot show other employees' data" and reason explaining which ID was requested.
+
+6. Module 3b: I used a graph-based workflow through LangGraph's StateGraph with model_step and tools_step as nodes. The routing edge checks state["ai_calls"] >= 4 or whether tool calls exist to decide the next step. The guard uses regex pattern STAFF_ID_PATTERN = re.compile(r"[Ee]\d{3}") to find staff IDs and compares each found_id.upper() != asker_id.upper() to block cross-employee access before any AI call. This architecture makes the workflow deterministic and testable.
+
+7  Module 3b: One response can require multiple AI calls because the model first decides which tool is needed, the tool executes and returns its result, and then the model generates the final answer using that result. For example, checking an employee's claim status generally involves two AI calls and one tool call. The system has a maximum limit of 4 AI calls per message to control API usage and prevent unnecessary costs. The actual token usage, cost and latency depend on the response and should be taken from the measured output or LangSmith trace.
+
+8  Module 3b: I implemented two main functions: refusal_for() in guard.py and answer() in agent.py. I used LangGraph to build the agent workflow and integrated the existing MCP tools for handbook search and expense-claim retrieval. The starter already provided handler.py, model_tools.py, mcp_runtime.py and the claims tool from Module 3a. I verified the implementation using uv run pytest tests/test_module3b.py, with the expected result of 12 passed, and checked that uv run check.py passed every line. I also tested claim retrieval for E017 and verified that requests for another employee's claims were refused without making an AI or tool call. 
+GitHub
