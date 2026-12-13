@@ -1,7 +1,13 @@
 # Module 3b state
 
-**Current stage:** Start
+**Current stage:** Finish
 
-**Stages completed:** None
+**Stages completed:** 
+- Start
+- Requirements
+- Execution plan
+- Code generation plan
+- Code and test run
+- Finish
 
-**Next stage:** Requirements (questions)
+**Module complete.**
