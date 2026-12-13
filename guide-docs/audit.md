@@ -72,3 +72,26 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 </how_we_work>"
 **Done:** Read guide-state.md (created it fresh), read the existing MCP server pattern, the test file, the data files, and handler.py.
 **Decision:** Starting module 3a. Next stage is Requirements.
+
+## Requirements, 2026-12-13T09:53:00Z
+**Student said:** "Module 3a: the claims tool  
+How this module works: you start from a starter we give you. Modules 1 and 2 already work in it, and so does the hard wiring between the desk and its tool server. One piece is missing: the tool that shows an employee their own expense claims. You build that piece with Kiro, and our tests tell you when it is right.  
+  
+What you'll learn  
+  
+A tool: a function an AI model can ask the desk to run, described so the model knows when to use it.  
+MCP (Model Context Protocol): a standard way to connect tools to AI models, so any model can use any tool that follows it.  
+Who is asking: the system tells the tool who is asking. The AI model never gets a say, because it could be talked into naming someone else.  
+Tests you are given: the tests are written before your code, and they fail until your code is right.  
+What you'll see working at the end: uv run tools_check.py --as E017 lists only the claim of Karan Bose (E017). In Module 3b you add the agent, and then the chat page answers "What is the status of my last claim?".  
+  
+What the full build adds (your facilitator shows it): a second tool used side by side, conversation memory, questions back to the employee, an allow-list of tools kept in a settings file, and one LangSmith trace per message.
+[...full student guide text...]
+ensure this has done dont make changes just insure"
+**Done:** Preparing to write requirements verification questions
+**Decision:** Moving to Requirements stage
+
+## Requirements (questions file), 2026-12-13T09:55:45Z
+**Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 3a: the claims tool"."
+**Done:** Wrote requirement-verification-questions.md with 7 questions covering tool inputs, data format, sorting, error handling, and caching strategy.
+**Decision:** Committing the questions file before waiting for answers.
