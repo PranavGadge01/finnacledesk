@@ -1,8 +1,7 @@
-# Module 3a state
+# Module 3b state
 
-**Current stage:** Requirements (questions written, awaiting answers)
+**Current stage:** Start
 
-**Stages completed:** 
-- Start
+**Stages completed:** None
 
-**Next stage:** Requirements (then requirements.md)
+**Next stage:** Requirements (questions)
