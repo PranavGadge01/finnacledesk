@@ -1,14 +1,13 @@
-# G.U.I.D.E. State: Module 5
+# G.U.I.D.E. State: Module 6
 
-**Current stage:** Finish (Deploy) - complete
+**Current stage:** Code and test run (Build) - code complete, preparing commit
 
 ## Stages completed
 - Start
 - Requirements (approved)
 - Execution plan (approved)
 - Code generation plan (approved)
-- Code and test run (complete)
-- Finish (complete)
+- Code changes (scenarios.yaml updated)
 
-## Module 5 complete
-All stages finished. Ready to commit.
+## Next
+Stage files, check for keys, commit

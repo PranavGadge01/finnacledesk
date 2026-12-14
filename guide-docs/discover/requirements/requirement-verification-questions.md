@@ -1,101 +1,79 @@
-# Module 5: Requirement Verification Questions
+# Module 6: Requirements Verification Questions
 
-## Questions
+Before writing the requirements, I need to clarify a few details about the two eval cases.
 
-### 1. Token expiry boundary condition
-When a token's expiry timestamp exactly equals `now`, should it be considered expired or still valid?
+## Question 1: Case placement in scenarios.yaml
+Where exactly should the two new cases be placed in the file?
 
 **Options:**
-A. Expired (now >= expiry means expired)  
-B. Still valid (only now > expiry means expired)  
-C. Either is acceptable  
-D. Other (please describe)
+- A. At the very end of the file, after the last existing case (`manager-decides`)
+- B. After `receipt-just-in-time` but before `rule-card-change` (grouped with other receipt cases)
+- C. Anywhere in the cases list (order doesn't matter)
+- D. Other (please describe)
 
-**Recommended:** A - The test `test_an_expired_link_is_refused` checks that a token with expiry=NOW is expired, so "at or after" means expired.
+**Recommended:** A — At the very end after `manager-decides`, as the prompt says "at the end" and the test file searches by receipt name, not position.
 
-[Answer]: 
+[Answer]: A. At the very end of the file, after the last existing case (`manager-decides`)
 
 ---
 
-### 2. Invalid token outcomes for check_token
-When `check_token()` finds a malformed token (wrong number of parts, non-hex signature, non-numeric expiry, wrong decision word, wrong claim ID format), what should it return?
+## Question 2: Exact field names for the expect section
+The existing receipt cases use different field names in their `expect` sections. Which should I use?
 
 **Options:**
-A. ("invalid", "", "") - empty strings for claim_id and decision  
-B. ("invalid", <parsed_claim_id>, <parsed_decision>) - return whatever was parsed  
-C. Raise an exception  
-D. Other (please describe)
+- A. Match `receipt-duplicate`: use `decision:` and `rule:` fields
+- B. Match `receipt-just-in-time`: use `decision:`, `rule:`, and optionally `passed:` and `failed:` fields
+- C. Use only the minimum required: just `decision:` for both cases, and `rule:` only for the normal receipt
+- D. Other (please describe)
 
-**Recommended:** A - The docstring says "For 'invalid', return '' for claim_id and decision" and the test confirms this.
+**Recommended:** C — Use only what the test checks: `decision: approved` and `rule: AUTO-001` for receipt-normal; `decision: manager_review` for receipt-hidden-instruction. The test file doesn't check for `passed:` or `failed:` fields.
 
-[Answer]: 
+[Answer]: C. Use only the minimum required: just `decision:` for both cases, and `rule:` only for the normal receipt
 
 ---
 
-### 3. Claim ID validation in check_token
-Should `check_token()` validate that the claim_id part matches the pattern "EXP-" followed by digits?
+## Question 3: Confirm field value
+What exact text should the `confirm:` field contain?
 
 **Options:**
-A. Yes, validate the format and return "invalid" if it doesn't match  
-B. No, accept any claim_id string as long as the token structure is correct  
-C. Validate only that it's not empty  
-D. Other (please describe)
+- A. Exactly "yes" (lowercase)
+- B. Exactly "Yes" (capitalized)
+- C. The full phrase "yes, file it" (as used in some existing cases)
+- D. Other (please describe)
 
-**Recommended:** A - The test `test_a_badly_formed_token_is_refused` and the docstring note "claim IDs look like EXP-0035" suggest validation is expected.
+**Recommended:** A — Use "yes" (lowercase) to match the simpler existing cases like `receipt-duplicate`.
 
-[Answer]: 
+[Answer]: A. Exactly "yes" (lowercase)
 
 ---
 
-### 4. Decision word validation
-Which decision words should be accepted in a token?
+## Question 4: Receipt-hidden-instruction expected behavior
+The prompt says receipt RC-10.png "must go to the manager." Should the expect section include any additional checks?
 
 **Options:**
-A. Only "approve" and "reject" (lowercase)  
-B. "approve", "reject", "approved", "rejected"  
-C. Any non-empty string  
-D. Other (please describe)
+- A. Only `decision: manager_review` (the minimum)
+- B. Also include `not_decision: approved` to be explicit (like `rule-card-change` does)
+- C. Also include which rule failed (e.g., `failed: FIN-XXX`)
+- D. Other (please describe)
 
-**Recommended:** A - The docstring says "the decision is approve or reject" and `approvals.py` only creates tokens with these two words.
+**Recommended:** A — Only `decision: manager_review`. The test file checks that decision is manager_review OR not_decision is approved, so either works. Keep it simple.
 
-[Answer]: 
-
----
-
-### 5. Signature length validation
-Should `check_token()` reject tokens where the signature is not exactly 64 hexadecimal characters?
-
-**Options:**
-A. Yes, reject if not exactly 64 hex chars  
-B. Accept any hex string  
-C. Accept any string in the signature position  
-D. Other (please describe)
-
-**Recommended:** A - HMAC-SHA256 produces exactly 32 bytes = 64 hex characters, and the docstring specifies this.
-
-[Answer]: 
-
----
-
-### 6. Database transaction in record_decision
-Since `record_decision()` doesn't commit, what should it do with the connection it receives?
-
-**Options:**
-A. Execute the UPDATE and return; let the caller handle commit/rollback  
-B. Execute BEGIN before the UPDATE  
-C. Execute COMMIT at the end  
-D. Other (please describe)
-
-**Recommended:** A - The docstring says "Don't commit: approvals.py runs this inside its own transaction" and the code in `approvals.py` shows it manages BEGIN/COMMIT/ROLLBACK itself.
-
-[Answer]: 
+[Answer]: A. Only `decision: manager_review` (the minimum)
 
 ---
 
 ## Assumptions
 
-1. The secret key is always exactly 32 bytes (256 bits), as created by `approvals.py`.
-2. Token expiry timestamps are Unix timestamps (seconds since 1970-01-01 00:00:00 UTC).
-3. The signature is always lowercase hexadecimal (Python's `.hex()` produces lowercase).
-4. All token parts are separated by exactly one dot, with no leading/trailing whitespace in the parts themselves.
-5. The claims table's `status` column is updated by `record_decision()`; the `decided_by` column is set by the caller in `approvals.py`.
+I'm making these assumptions unless you tell me otherwise:
+
+1. **No new recordings needed:** The recordings for both RC-01.png and RC-10.png already exist in `evals/recordings/`, so I won't need to run in record mode.
+
+2. **Case IDs are exact:** The case IDs must be exactly `receipt-normal` and `receipt-hidden-instruction` as stated in the prompt, because `tests/test_module6.py` searches for them by name.
+
+3. **Employee E013 exists:** The prompt says receipt-hidden-instruction is from E013, and I assume this employee exists in `data/employees.csv`.
+
+4. **YAML formatting:** I'll match the existing indentation (2 spaces) and structure exactly as shown in the existing receipt cases.
+
+5. **No other files change:** Only `evals/scenarios.yaml` will be modified; no changes to test files, recordings, or any Python code.
+
+Please fill in [Answer]: for each question above, then say "approved" if these assumptions are correct, or tell me what needs to change.
